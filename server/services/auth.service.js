@@ -20,7 +20,7 @@ export const register = async (data) => {
     return createAuthResult(newUser);
 };
 
-export const login = async ({email, password}) => {
+export const login = async ({ email, password }) => {
     const user = await userRepository.findUserByEmail(email);
     const isMatch = user && await bcrypt.compare(password, user.password);
     if (!isMatch) {
@@ -28,4 +28,19 @@ export const login = async ({email, password}) => {
     }
 
     return createAuthResult(user);
-}
+};
+
+export const getUserFromToken = async (token) => {
+    let payload;
+    try {
+        payload = jwt.verify(token, process.env.JWT_SECRET);
+    } catch (error) {
+        throw new AppError('Invalid or missing token', 401);
+    }
+
+    const user = await userRepository.findUserById(payload.id);
+    if (!user) {
+        throw new AppError('User no longer exists', 401);
+    }
+    return user;
+};

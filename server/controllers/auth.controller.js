@@ -17,3 +17,7 @@ export const login = async (req, res, next) => {
         next(error);
     }
 };
+
+export const getMe = async (req, res) => {
+    res.json({ success: true, data: req.user });
+};
